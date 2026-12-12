@@ -1,0 +1,54 @@
+[
+  {
+    "purchase_order": {
+      "id": "PO-A",
+      "item": "CLIP",
+      "units": 24
+    },
+    "invoice": {
+      "id": "INV-A",
+      "po": "PO-A",
+      "item": "CLIP",
+      "units": 24
+    },
+    "delivery_order": {
+      "id": "DO-A",
+      "po": "PO-A",
+      "item": "CLIP",
+      "units": 24
+    }
+  },
+  {
+    "purchase_order": {
+      "id": "PO-B",
+      "item": "TILE",
+      "units": 100
+    },
+    "invoice": {
+      "id": "INV-B",
+      "po": "PO-B",
+      "item": "TILE",
+      "units": 100
+    },
+    "delivery_order": {
+      "id": "DO-B",
+      "po": "PO-B",
+      "item": "TILE",
+      "units": 80
+    }
+  },
+  {
+    "purchase_order": {
+      "id": "PO-C",
+      "item": "CORD",
+      "units": 16
+    },
+    "invoice": {
+      "id": "INV-C",
+      "po": "PO-C",
+      "item": "CORD",
+      "units": 16
+    },
+    "delivery_order": null
+  }
+]
