@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three-way invoice check | AccountBuddy</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1A2517;--green:#1A2517;--rule:#ACC8A2;--soft:#1A2517}
+body{margin:0;color:var(--ink);background:#F7EEE3;font:16px/1.5 system-ui,sans-serif}
+main,header,footer{width:min(1080px,90%);margin:auto}
+header,footer,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:24px 0;border-bottom:1px solid var(--rule)}
+.brand{display:flex;align-items:center;gap:9px;font-size:21px;font-weight:750;letter-spacing:-.8px}
+.brand svg{background:var(--ink);border-radius:9px}
+small,.note,footer{font-size:14px;color:var(--soft)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(32px,5vw,54px);line-height:1.08;letter-spacing:-.05em;margin:40px 0 14px}
+h2{font-size:21px;letter-spacing:-.03em}
+.lead{color:var(--soft);max-width:660px;font-size:17px}
+#drop{margin:28px 0 14px;background:white;border:2px dashed #ACC8A2;border-radius:16px;text-align:center;padding:30px 18px;transition:.16s}
+#drop.over{background:#ACC8A2;border-color:var(--green)}
+#drop svg{display:block;margin:0 auto 10px}
+button{font:inherit;font-weight:650;cursor:pointer;background:var(--green);color:white;border:0;padding:11px 21px;border-radius:8px;transition:.15s}
+button:hover{background:#ACC8A2;color:var(--ink);transform:translateY(-1px)}
+button:active{transform:translateY(1px)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #1A2517;outline-offset:4px}
+.secondary{background:transparent;color:var(--green);padding:9px 2px;text-decoration:underline;text-underline-offset:4px}
+.secondary:hover{background:transparent;color:var(--ink)}
+#drop .note{margin:6px 0 18px}
+.actions{display:flex;gap:24px;align-items:center;justify-content:center;flex-wrap:wrap}
+details{padding:12px 0 18px}
+summary{color:var(--green);font-weight:650;cursor:pointer}
+details p{margin-top:10px}
+code{overflow-wrap:anywhere}
+#alert{color:#8d2a11;font-weight:650}
+#alert:not(:empty){background:#fff0e7;padding:14px;border-radius:9px}
+#result{margin:10px 0 32px}
+.totals{margin:12px 0 16px;background:var(--ink);color:white;border-radius:12px;display:flex;flex-wrap:wrap;gap:20px;padding:22px 26px}
+.totals>div{flex:1 1 200px;color:#ACC8A2;font-size:14px}
+strong{display:block;color:white;font-size:clamp(21px,3vw,30px);font-weight:600;overflow-wrap:anywhere;letter-spacing:-.03em}
+.scroll{overflow:auto;max-height:430px;border:1px solid var(--rule);background:white;border-radius:10px;margin:12px 0}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px}
+td,th{padding:12px 14px;text-align:right;border-bottom:1px solid #ACC8A2;font-variant-numeric:tabular-nums}
+th{background:#ACC8A2;position:sticky;top:0}
+td:first-child,th:first-child,td:last-child,th:last-child{text-align:left}
+.review{color:#964112;font-weight:650}
+a{color:var(--green);font-weight:650}
+footer{border-top:1px solid var(--rule);padding:22px 0 32px}
+@media(max-width:560px){header{padding:16px 0}.brand{font-size:18px}.lead{font-size:16px}h1{margin-top:28px}.actions{gap:10px}#drop{padding:22px 12px}.totals{gap:12px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34"><path d="M7 17h7l4 5 9-12M7 10h7M7 24h5" stroke="#ACC8A2" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>AccountBuddy</div><small>Offline · Files stay on this device</small></header>
+<main>
+<h1>Check an invoice against delivery</h1>
+<p class="lead">Compare purchase orders, delivery orders and invoices. See which items differ and how much of the invoice needs a closer look.</p>
+<section id="drop">
+<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><g fill="none" stroke="#1A2517" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M9 4h17l9 9v27H9z" fill="#ACC8A2"/><path d="M26 4v10h9M16 21h12m-12 6h12m-12 6h5"/></g></svg>
+<h2>Drop your CSV files together</h2>
+<p class="note">One combined file or separate PO, DO and invoice files · 5 MiB total</p>
+<div class="actions"><button id="choose">Choose CSV files</button><button class="secondary" id="demo">Try a sample</button></div>
+<input type="file" id="files" multiple accept=".csv" hidden>
+</section>
+<p role="alert" id="alert"></p>
+<section id="result" hidden aria-labelledby="heading">
+<div class="bar"><h2 id="heading" tabindex="-1">Match results</h2><button class="secondary" id="clear">Clear results</button></div>
+<div class="totals" role="status">
+<div>Invoice less received value<strong id="net"></strong></div>
+<div>Invoice less ordered value<strong id="order"></strong></div>
+<div>Items to check<strong id="count"></strong></div>
+</div>
+<p class="note" id="summary"></p>
+<div class="scroll" role="region" tabindex="0" aria-label="Item comparison">
+<table><thead><tr><th>PO / item</th><th>Ordered</th><th>Received</th><th>Billed</th><th>Bill − received</th><th>Bill − order</th><th>Finding</th></tr></thead><tbody id="lines"></tbody></table>
+</div>
+<p class="note">Received value uses the PO unit rate. A positive difference means the invoice is higher. Review each line even if differences cancel out. A match never authorizes payment.</p>
+</section>
+<details><summary>Which columns do I need?</summary>
+<p>Use UTF-8 comma-separated rows with a header. Each file needs <code>Type,Document,PO,Item,Qty,UnitRate,Currency</code>. Omit Type only for separate files named PO.csv, DO.csv and Invoice.csv. Select all files in one batch.</p>
+<p>Use PO, DO or INV. Repeat the same PO and item codes across documents. Use a distinct document number for each delivery or invoice. Enter whole units and a decimal unit rate with up to two places. Leave the DO rate blank. Use one three-letter currency per batch. Exclude tax, discounts and freight.</p>
+<p>Use at most 12 files and 10,000 rows. Missing documents stay unknown. See the four fictional examples in the samples folder. No account or internet connection is needed.</p>
+</details>
+</main>
+<footer><span>Local comparison only · No uploads or saved history</span><a href="https://accountbuddy.sg/?utm_source=github&utm_medium=readme&utm_campaign=ab-local-calc-1218#trial" target="_blank" rel="noopener noreferrer">Contact accountbuddy.sg ↗</a></footer>
+<script>
+'use strict';
+const MAX = 5 * 1024 * 1024;
+function csv(text) {
+  const rows = [];
+  let row = [], value = '', quoted = false, closed = false;
+  text = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  for (let i = 0; i <= text.length; i++) {
+    const c = i === text.length ? '\n' : text[i];
+    if (quoted) {
+      if (c !== '"') value += c;
+      else if (text[i + 1] === '"') { value += '"'; i++; }
+      else { quoted = false; closed = true; }
+    } else if (c === ',' || c === '\n') {
+      row.push(value.trim());
+      if (row.length > 64) throw Error('Too many columns.');
+      if (c === '\n') {
+        if (row.length > 1 || row[0]) rows.push(row);
+        if (rows.length > 10001) throw Error('Too many rows.');
+        row = [];
+      }
+      value = ''; closed = false;
+    } else if (closed || (c === '"' && value)) throw Error('Malformed CSV quoting.');
+    else if (c === '"') quoted = true;
+    else value += c;
+    if (value.length > 4096) throw Error('A field is too long.');
+  }
+  if (quoted) throw Error('Unclosed CSV quote.');
+  return rows;
+}
+
+const columns = {
+  type: ['type','documenttype','doctype','transactiontype'],
+  doc: ['document','documentnumber','docno','docnumber','number','refno'],
+  po: ['po','ponumber','poref','purchaseorder','purchaseorderno'],
+  item: ['item','itemcode','inventoryitemcode','sku','productservice'],
+  qty: ['qty','quantity','units'],
+  rate: ['unitrate','unitamount','rate','unitprice'],
+  currency: ['currency','currencycode']
+};
+
+function match(files) {
+  let currency, size = 0;
+  const groups = new Map(), seen = new Set();
+  for (const {name, text} of files) {
+    const [header, ...rows] = csv(text);
+    if (!rows.length) throw Error('A CSV has no data rows.');
+    const cols = header.map(s => s.toLowerCase().replace(/[\s._/*-]/g, ''));
+    const ix = {};
+    for (const [key, aliases] of Object.entries(columns)) {
+      const found = cols.map((c,i) => aliases.includes(c) ? i : -1).filter(i => i >= 0);
+      if (found.length > 1) throw Error('Ambiguous column for ' + key + '.');
+      ix[key] = found[0] ?? -1;
+    }
+    const fallback = /^(po|do|inv|invoice)\.csv$/i.exec(name)?.[1];
+    for (const [i, row] of rows.entries()) {
+      const fail = reason => { throw Error(name + ' · record ' + (i + 2) + ' · ' + reason); };
+      if (++size > 10000) fail('Over 10,000 rows.');
+      if (row.length !== cols.length) fail('Column count differs from header.');
+      const get = key => row[ix[key]] ?? '';
+      const type = (ix.type < 0 ? fallback ?? '' : get('type')).toUpperCase()
+        .replace(/^INVOICE$/, 'INV').replace(/^PURCHASE ORDER$/, 'PO').replace(/^DELIVERY ORDER$/, 'DO');
+      if (!['PO','DO','INV'].includes(type)) fail('Expected PO, DO or INV.');
+      const doc = get('doc'), po = get('po'), item = get('item');
+      for (const code of [doc, po, item]) {
+        if (!/^[A-Za-z0-9][A-Za-z0-9_. /,-]{0,63}$/.test(code)) fail('Check document, PO and item codes.');
+      }
+      if (type === 'PO' && doc !== po) fail('PO document and PO reference must agree.');
+      const unit = get('currency').toUpperCase();
+      if (!/^[A-Z]{3}$/.test(unit) || (currency && currency !== unit)) fail('Use one currency code.');
+      currency = unit;
+      if (!/^[0-9]{1,9}$/.test(get('qty'))) fail('Use whole units.');
+      const qty = BigInt(get('qty'));
+      if (qty === 0n && type !== 'DO') fail('Only received quantity can be zero.');
+      let cents = 0n;
+      if (type !== 'DO') {
+        if (!/^\d{1,10}(?:\.\d{1,2})?$/.test(get('rate'))) fail('Check PO and invoice unit rates.');
+        const [whole, part = ''] = get('rate').split('.');
+        cents = BigInt(whole) * 100n + BigInt(part.padEnd(2, '0'));
+      }
+      const key = po + '|' + item;
+      const id = key + '|' + type + '|' + doc;
+      if (seen.has(id)) fail('Duplicate document line. Combine repeated items first.');
+      seen.add(id);
+      if (!groups.has(key)) groups.set(key, {po,item, PO:[], DO:[], INV:[]});
+      groups.get(key)[type].push({doc,qty,cents});
+    }
+  }
+  if (!groups.size) throw Error('Choose at least one CSV.');
+  const lines = [];
+  let received = 0n, ordered = 0n, issues = 0, complete = 0;
+  for (const group of groups.values()) {
+    const {PO, DO, INV} = group;
+    const sum = rows => rows.length ? rows.reduce((n,r) => n + r.qty, 0n) : null;
+    const missing = ['PO','DO','INV'].filter(k => !group[k].length);
+    const billed = INV.reduce((n,r) => n + r.qty * r.cents, 0n);
+    const delta = rows => PO.length && INV.length && rows.length ? billed - sum(rows) * PO[0].cents : null;
+    const vsDO = delta(DO), vsPO = delta(PO);
+    const flags = [];
+    if (missing.length) flags.push('Missing ' + missing.join(', '));
+    if (new Set([sum(PO),sum(DO),sum(INV)].filter(q => q !== null)).size > 1) flags.push('Quantity');
+    if (PO.length && INV.some(r => r.cents !== PO[0].cents)) flags.push('Rate');
+    if (flags.length) issues++;
+    if (!missing.length) { complete++; received += vsDO; ordered += vsPO; }
+    lines.push([group.po + ' / ' + group.item, sum(PO), sum(DO), sum(INV), vsDO, vsPO, flags.join(' · ') || 'Match']);
+  }
+  return {currency,lines,issues,complete,received,ordered};
+}
+
+function money(value) {
+  if (value === null) return 'Unknown';
+  const digits = (value < 0n ? -value : value).toString().padStart(3, '0');
+  return (value < 0n ? '−' : value > 0n ? '+' : '') + digits.slice(0,-2).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + digits.slice(-2);
+}
+
+const sample = `Type,Document,PO,Item,Qty,UnitRate,Currency
+PO,PO-A,PO-A,CLIP,24,0.25,SGD
+DO,DO-A,PO-A,CLIP,24,,SGD
+INV,INV-A,PO-A,CLIP,24,0.25,SGD
+PO,PO-B,PO-B,TILE,100,3.50,SGD
+DO,DO-B,PO-B,TILE,80,,SGD
+INV,INV-B,PO-B,TILE,100,3.50,SGD
+PO,PO-C,PO-C,CORD,16,2.00,SGD
+INV,INV-C,PO-C,CORD,16,2.00,SGD`;
+const byId = id => document.getElementById(id);
+let revision = 0;
+function clear() {
+  revision++;
+  byId('files').value = '';
+  byId('alert').textContent = '';
+  byId('result').hidden = true;
+  byId('lines').replaceChildren();
+  for (const key of ['net','order','count','summary']) byId(key).textContent = '';
+}
+function show(data, start, source) {
+  const {lines,currency,issues,complete,received,ordered} = data;
+  const total = n => complete ? currency + ' ' + money(n) : 'Unknown';
+  byId('net').textContent = total(received);
+  byId('order').textContent = total(ordered);
+  byId('count').textContent = issues + ' of ' + lines.length;
+  const fragment = document.createDocumentFragment();
+  for (const line of lines) {
+    const tr = document.createElement('tr');
+    line.forEach((v,i) => {
+      const cell = tr.insertCell();
+      cell.textContent = i === 4 || i === 5 ? money(v) : String(v ?? 'Unknown');
+      if (i === 6 && v !== 'Match') cell.className = 'review';
+    });
+    fragment.append(tr);
+  }
+  byId('lines').append(fragment);
+  byId('summary').textContent = source + ' · ' + currency + ' · ' +
+    (complete < lines.length ? 'Partial totals. ' : '') + complete + ' of ' + lines.length +
+    ' items have all three documents. Only these enter the totals. Computed in ' +
+    Math.round(performance.now() - start) + ' ms.';
+  byId('result').hidden = false;
+  byId('heading').focus({preventScroll:true});
+  byId('result').scrollIntoView({block:'nearest'});
+}
+async function run(files) {
+  clear();
+  const current = revision, start = performance.now();
+  try {
+    if (!files.length || files.length > 12 || files.reduce((n,f) => n + f.size,0) > MAX)
+      throw Error('Select 1–12 CSV files up to 5 MiB in total.');
+    const input = [];
+    for (const f of files) {
+      if (!/\.csv$/i.test(f.name)) throw Error('Select .csv files only.');
+      const text = new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());
+      if (current !== revision) return;
+      input.push({name:f.name,text});
+    }
+    show(match(input), start, files.length + (files.length === 1 ? ' CSV file' : ' CSV files'));
+  } catch (e) {
+    if (current === revision) byId('alert').textContent = e.message;
+  }
+}
+byId('choose').onclick = () => byId('files').click();
+byId('files').onchange = event => run([...event.target.files]);
+byId('clear').onclick = clear;
+byId('demo').onclick = () => {
+  clear();
+  show(match([{text:sample,name:'sample.csv'}]),performance.now(),'Fictional sample');
+};
+for (const name of ['dragover','dragleave','drop']) {
+  window.addEventListener(name, e => {
+    e.preventDefault();
+    byId('drop').classList.toggle('over', name === 'dragover');
+    if (name === 'drop') run([...e.dataTransfer.files]);
+  });
+}
+</script>
+</body>
+</html>
