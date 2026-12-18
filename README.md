@@ -1,5 +1,7 @@
 # AccountBuddy Invoice Match Demo
 
+<img src="./assets/accountbuddy-invoice-match-demo.svg" alt="AccountBuddy Invoice Match Demo. Match invoices with purchase and delivery orders offline. Open source · MIT. No login. The sample invoice and purchase order each show 100 units. The delivery order shows 80." width="820">
+
 Free and open source. Run three-way matching on supplier invoices, purchase orders and delivery orders.
 
 An invoice lists 100 units. The purchase order also lists 100. The delivery order records 80. The demo shows the 20-unit difference and the three document IDs behind it.
