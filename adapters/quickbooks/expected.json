@@ -1,0 +1,30 @@
+[
+  {
+    "purchase_order": {
+      "id": "PO-2001",
+      "item": "BOLT",
+      "units": 50
+    },
+    "invoice": {
+      "id": "BILL-1001-L1",
+      "po": "PO-2001",
+      "item": "BOLT",
+      "units": 50
+    },
+    "delivery_order": null
+  },
+  {
+    "purchase_order": {
+      "id": "PO-2002",
+      "item": "NUT",
+      "units": 30
+    },
+    "invoice": {
+      "id": "BILL-1001-L2",
+      "po": "PO-2002",
+      "item": "NUT",
+      "units": 40
+    },
+    "delivery_order": null
+  }
+]
