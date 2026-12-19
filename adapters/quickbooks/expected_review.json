@@ -1,0 +1,14 @@
+[
+  {
+    "csv_row": 7,
+    "transaction_type": "Bill",
+    "num": "BILL-1002",
+    "supplier": "",
+    "purchase_order": "PO-2003",
+    "item": "WASHER",
+    "units": 25,
+    "status": "NEEDS_REVIEW",
+    "reason": "AMBIGUOUS_BLANK_SUPPLIER",
+    "detail": "New bill BILL-1002 has a blank Supplier column; must not inherit 'Acme Supply Co' from previous bill BILL-1001."
+  }
+]

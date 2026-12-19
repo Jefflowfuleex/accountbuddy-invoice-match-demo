@@ -1,0 +1,7 @@
+Transaction Date,Transaction Type,Num,Supplier,Purchase Order,Product/Service,Qty,Rate,Currency
+2026-01-10,Purchase Order,PO-2001,Acme Supply Co,PO-2001,BOLT,50,0.40,USD
+2026-01-10,Purchase Order,PO-2002,Acme Supply Co,PO-2002,NUT,30,0.20,USD
+2026-01-11,Purchase Order,PO-2003,Northwind Parts,PO-2003,WASHER,25,0.15,USD
+2026-01-12,Bill,BILL-1001,Acme Supply Co,PO-2001,BOLT,50,0.40,USD
+,,,,PO-2002,NUT,40,0.20,USD
+2026-01-13,Bill,BILL-1002,,PO-2003,WASHER,25,0.15,USD
