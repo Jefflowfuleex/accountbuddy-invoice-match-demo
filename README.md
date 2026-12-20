@@ -105,7 +105,3 @@ node --test test-calculator.mjs
 ## License
 
 [MIT](LICENSE)
-
-## Managed services
-
-Prefer help with accounts payable? AccountBuddy’s AP Assistant starts at S$299/month. [Explore managed services and request a quote at AccountBuddy.sg](https://accountbuddy.sg/).
